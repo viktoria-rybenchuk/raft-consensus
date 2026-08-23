@@ -77,9 +77,7 @@ class Cluster:
         self._drop_next.add((sender_id, target_id))
 
     def force_election(self, node_id: str, hold_off: float = 100.0) -> None:
-        """Make `node_id` the next node to time out, so safety scenarios can
-        script who wins each election. Other nodes are held off; a message
-        from the new leader re-arms their deadlines normally."""
+        """Make `node_id` the next to time out, so a test can pick the winner."""
         for nid, node in self.nodes.items():
             node.election_deadline = self.now + (0.0 if nid == node_id else hold_off)
 
@@ -128,8 +126,6 @@ class Cluster:
                 )
             self.step(dt)
 
-    # --- assertions/helpers ---
-
     def leaders(self) -> list[Node]:
         return [
             self.nodes[node_id]
@@ -138,8 +134,7 @@ class Cluster:
         ]
 
     def leader(self) -> Node | None:
-        """The single leader, or None. Two leaders = fail loudly.
-        (A transient stale leader is legal — use `leaders()` there.)"""
+        """The single leader, or None — fails loudly if there's more than one."""
         leaders = self.leaders()
         assert len(leaders) <= 1, f"multiple leaders: {[n.node_id for n in leaders]}"
         return leaders[0] if leaders else None

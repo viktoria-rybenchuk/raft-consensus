@@ -1,5 +1,3 @@
-"""Application factory: wires a Node + HttpTransport into a FastAPI app."""
-
 from __future__ import annotations
 
 from contextlib import asynccontextmanager

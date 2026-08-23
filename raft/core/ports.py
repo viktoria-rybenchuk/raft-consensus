@@ -5,5 +5,5 @@ from typing import Any, Protocol
 
 class Transport(Protocol):
     def send(self, target: str, message: Any) -> None:
-        """Fire-and-forget; replies arrive later via handle_*_reply."""
+        """Send without waiting; a reply, if any, comes later on its own."""
         ...
